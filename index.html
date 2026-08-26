@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Football club tycoon (Chapter 2)</title><meta name="title" content="Football club tycoon (Chapter 2)"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Club Tycoon - Pilih Lawan</title>
+    <link rel="stylesheet" href="style.css">
+
+
+    <div class="container">
+        <!-- Header Utama & Butang Market -->
+        <div class="header-bar">
+            <h1>Football Club Tycoon ⚽</h1>
+            <button id="btn-open-market" class="btn-market-top">🛒 PASAR PEMAIN (MARKET)</button>
+        </div>
+        
+        <!-- Papan Maklumat Kelab -->
+        <div class="dashboard">
+            <div class="card">
+                <h3>Nama Kelab</h3>
+                <p id="club-name">Harimau FC</p>
+            </div>
+            <div class="card">
+                <h3>Baki Kewangan</h3>
+                <p id="money">$100,000</p>
+            </div>
+            <div class="card">
+                <h3>Kapasiti Stadium</h3>
+                <p id="stadium-capacity">1,000 Tempat Duduk</p>
+            </div>
+            <div class="card">
+                <h3>Kekuatan Kelab (OVR)</h3>
+                <p id="reputation">⭐ 10</p>
+            </div>
+        </div>
+
+        <!-- Bahagian Pilih Kelab Lawan -->
+        <div class="section full-width">
+            <h2>Pilih Kelab Lawan</h2>
+            <div id="opponent-selector" class="opponent-grid">
+                <!-- Butang kelab akan dimuatkan secara automatik menerusi JS -->
+            </div>
+        </div>
+
+        <!-- Bahagian Perlawanan Langsung (Animasi) -->
+        <div class="section full-width">
+            <h2 id="match-title">Simulasi Perlawanan</h2>
+            
+            <div class="match-progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div class="match-minute"><span id="match-time">0</span>' / 90'</div>
+
+            <div class="scoreboard">
+                <span id="home-team-display">Harimau FC</span> 
+                <span id="live-score">0 - 0</span> 
+                <span id="away-team-display">Real Madrid</span>
+            </div>
+
+            <div id="live-events" class="live-events-box">
+                <p class="event-text">Pilih kelab lawan di atas dan tekan butang di bawah untuk mula.</p>
+            </div>
+
+            <button id="btn-play-selected-match" disabled="">Main Perlawanan</button>
+        </div>
+
+        <!-- Bahagian Tindakan & Pengurusan -->
+        <div class="actions">
+            <div class="section">
+                <h2>Naik Taraf Stadium</h2>
+                <button id="btn-upgrade-stadium">Naik Taraf ($20,000)</button>
+            </div>
+
+            <div class="section">
+                <h2>Skuad Semasa</h2>
+                <p>Jumlah Pemain: <span id="squad-size">0</span></p>
+            </div>
+        </div>
+
+        <!-- Log Aktiviti -->
+        <div class="log-section">
+            <h2>Log Kelab</h2>
+            <div id="log"></div>
+        </div>
+    </div>
+
+    <!-- MODAL / POP-UP PASAR PEMAIN (MARKET) -->
+    <div id="market-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Pasar Transfer Pemain</h2>
+                <span id="btn-close-market" class="close-btn">×</span>
+            </div>
+            <p>Beli pemain berkualiti untuk meningkatkan rating kekuatan kelab anda!</p>
+            <div id="player-market-list" class="market-list"></div>
+        </div>
+    </div>
+
+    <!-- Ruang untuk animasi Event -->
+<canvas id="eventCanvas"></canvas>
+
+    <script src="script.js"></script>
+
+<script src="./script.js"></script></body></html>
