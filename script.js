@@ -280,51 +280,6 @@ for (let i = 0; i < 50; i++) {
     candies.push(new Candy());
 }
 
-// Melukis Lampu Merah, Putih, Hijau di bahagian atas
-let lightFrame = 0;
-function drawHeaderLights() {
-    const colors = ['#ff0000', '#ffffff', '#00ff00'];
-    const totalLights = 15;
-    const spacing = canvas.width / totalLights;
-
-    lightFrame += 0.05;
-
-    for (let i = 0; i < totalLights; i++) {
-        // Kesan lampu berkelip menggunakan Math.sin
-        let colorIndex = Math.floor((i + Math.sin(lightFrame) * 3) % colors.length);
-        if (colorIndex < 0) colorIndex += colors.length;
-
-        ctx.fillStyle = colors[colorIndex];
-        ctx.beginPath();
-        ctx.arc(i * spacing + spacing / 2, 20, 10, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Kesan Kilauan (Glow)
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = colors[colorIndex];
-    }
-    ctx.shadowBlur = 0; // Reset kesan shadow
-}
-
-// Loop Utama Animasi
-function animateEvent() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Lukis Lampu
-    drawHeaderLights();
-
-    // Lukis & Kemas Kini Gula-gula
-    candies.forEach(candy => {
-        candy.update();
-        candy.draw();
-    });
-
-    requestAnimationFrame(animateEvent);
-}
-
-// Mulakan Animasi
-animateEvent();
-
 // Jalankan paparan awal
 // Jalankan muat data terlebih dahulu
 loadGameData();

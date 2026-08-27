@@ -293,13 +293,3 @@ button:disabled {
     background-color: #4caf50;
     padding: 8px 15px;
 }
-
-#eventCanvas {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none; /* Supaya butang di bawah canvas masih boleh ditekan */
-    z-index: 99;
-}
