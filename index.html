@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Football club tycoon (Chapter 2)</title><meta name="title" content="Football club tycoon (Chapter 2)"><meta charset="UTF-8">
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Football club tycoon (New update)</title><meta name="title" content="Football club tycoon (New update)"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
   "imports": {}
 }</script></head><body>
@@ -88,17 +88,85 @@
         </div>
     </div>
 
-    <!-- MODAL / POP-UP PASAR PEMAIN (MARKET) -->
-    <div id="market-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>🛒 Pasar Transfer Pemain</h2>
-                <span id="btn-close-market" class="close-btn">×</span>
+    <!-- Butang untuk buka Skuad Saya -->
+<button id="btn-open-squad">📋 Skuad Saya</button>
+
+<!-- Modal Skuad Saya -->
+<div id="squad-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span id="btn-close-squad" class="close">×</span>
+        <h2>📋 Skuad Saya (Penjualan Pemain)</h2>
+        <div id="my-squad-list"></div>
+    </div>
+</div>
+
+ <div id="market-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🛒 Pasar Transfer Pemain</h2>
+            <span id="btn-close-market" class="close-btn">×</span>
+        </div>
+        <p>Beli pemain berkualiti untuk meningkatkan rating kekuatan kelab anda!</p>
+        <div id="player-market-list" class="market-list"></div>
+    </div> 
+</div>
+    <!-- BUTANG BUKA MEDIA SOSIAL -->
+<button id="btn-open-social">📱 Media Sosial Kelab</button>
+
+<!-- MODAL MEDIA SOSIAL -->
+<div id="social-modal" class="modal" style="display: none;">
+    <div class="modal-content social-content">
+        <span id="btn-close-social" class="close">×</span>
+        <h2>📱 Social Media Kelab</h2>
+
+        <!-- SETUP AKAUN (Muncul jika belum ada akaun) -->
+        <div id="social-setup-section">
+            <h3>Daftar Akaun Media Sosial</h3>
+            <input type="text" id="social-username-input" placeholder="Masukkan Nama Akaun (contoh: HarimauFC_Official)">
+            <br><br>
+            <label>Pilih Gambar Profil:</label>
+            <input type="file" id="social-avatar-input" accept="image/*">
+            <br><br>
+            <button id="btn-create-account">Cipta Akaun</button>
+        </div>
+
+        <!-- DASHBOARD MEDIA SOSIAL (Muncul selepas akaun dicipta) -->
+        <div id="social-dashboard" style="display: none;">
+            <!-- HEADER PROFIL -->
+            <div class="social-profile-header">
+                <img id="social-profile-img" src="" alt="Profile Picture" class="avatar-img">
+                <div class="social-profile-info">
+                    <h3 id="display-social-username">@username</h3>
+                    <p>👥 <span id="social-followers">0</span> Followers</p>
+                </div>
             </div>
-            <p>Beli pemain berkualiti untuk meningkatkan rating kekuatan kelab anda!</p>
-            <div id="player-market-list" class="market-list"></div>
+
+            <hr>
+
+            <!-- FORM MUAT NAIK HANTARAN (POST) -->
+            <div class="social-post-form">
+                <h4>Cipta Hantaran Baharu</h4>
+                <select id="post-type">
+                    <option value="Foto 📷">Foto 📷</option>
+                    <option value="Video 🎥">Video 🎥</option>
+                </select>
+                <br><br>
+                <textarea id="post-caption" placeholder="Tulis kapsyen hantaran anda..."></textarea>
+                <br><br>
+                <label>Muat Naik Gambar/Video Post:</label>
+                <input type="file" id="post-file-input" accept="image/*,video/*">
+                <br><br>
+                <button id="btn-submit-post">Muat Naik (Post)</button>
+            </div>
+
+            <hr>
+
+            <!-- FEED HANTARAN -->
+            <h4>Feed Hantaran</h4>
+            <div id="social-feed"></div>
         </div>
     </div>
+</div>
 
     <script src="script.js"></script>
 

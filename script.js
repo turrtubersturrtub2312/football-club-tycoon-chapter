@@ -1,15 +1,256 @@
-// Data Asas Kelab
-function loadGameData() {
-    let savedClub = localStorage.getItem('myClubData');
-    let savedMarket = localStorage.getItem('myPlayerMarket');
+// SIMPAN DATA KE LOCALSTORAGE
+function saveSocialData() {
+    localStorage.setItem('myClubSocial', JSON.stringify(socialAccount));
+}
 
-    // Jika ada data lama yang tersimpan dalam pelayar
-    if (savedClub && savedMarket) {
-        clubData = JSON.parse(savedClub);
-        playerMarket = JSON.parse(savedMarket);
+// MUAT DATA DARI LOCALSTORAGE
+function loadSocialData() {
+    let savedSocial = localStorage.getItem('myClubSocial');
+    if (savedSocial) {
+        socialAccount = JSON.parse(savedSocial);
     }
 }
 
+// Simpan data secara automatik apabila pemain tutup tab / keluar dari game
+window.addEventListener('beforeunload', () => {
+    saveSocialData();
+    saveGameData();
+});
+
+// DATA MEDIA SOSIAL
+let socialAccount = {
+    username: "",
+    avatarUrl: "",
+    followers: 0,
+    posts: []
+};
+
+// ELEMEN DOM MEDIA SOSIAL
+const socialModal = document.getElementById('social-modal');
+const btnOpenSocial = document.getElementById('btn-open-social');
+const btnCloseSocial = document.getElementById('btn-close-social');
+
+const socialSetupSection = document.getElementById('social-setup-section');
+const socialDashboard = document.getElementById('social-dashboard');
+
+const socialUsernameInput = document.getElementById('social-username-input');
+const socialAvatarInput = document.getElementById('social-avatar-input');
+const btnCreateAccount = document.getElementById('btn-create-account');
+
+const socialProfileImg = document.getElementById('social-profile-img');
+const displaySocialUsername = document.getElementById('display-social-username');
+const socialFollowersEl = document.getElementById('social-followers');
+
+const postType = document.getElementById('post-type');
+const postCaption = document.getElementById('post-caption');
+const postFileInput = document.getElementById('post-file-input');
+const btnSubmitPost = document.getElementById('btn-submit-post');
+const socialFeed = document.getElementById('social-feed');
+
+// SENARAI KOMEN RAWAK DARI PENYOKONG
+const randomCommentsPool = [
+    "Padu gilerr team ni! 🔥",
+    "Sokong dari dulu lagi! ⚽❤️",
+    "Kena beli pemain baharu ni, pertahanan agak lemah.",
+    "Jurulatih mantap, strategi menjadi!",
+    "Bila perlawanan seterusnya? Tak sabar nak tengok!",
+    "Harimau FC terbaikk! 🐯",
+    "Main elok-elok nanti kalah kena denda lagi haha 😂",
+    "Komen dulu sebelum viral! 🚀"
+];
+
+// 1. KAWALAN MODAL MEDIA SOSIAL
+btnOpenSocial.addEventListener('click', () => {
+    loadSocialData();
+    updateSocialUI();
+    socialModal.style.display = 'block';
+});
+
+btnCloseSocial.addEventListener('click', () => {
+    socialModal.style.display = 'none';
+});
+
+// 2. SIMPAN & MUAT DATA LOCALSTORAGE
+function saveSocialData() {
+    localStorage.setItem('myClubSocial', JSON.stringify(socialAccount));
+}
+
+function loadSocialData() {
+    let savedSocial = localStorage.getItem('myClubSocial');
+    if (savedSocial) {
+        socialAccount = JSON.parse(savedSocial);
+    }
+}
+
+// 3. KEMAS KINI PAPARAN UI MEDIA SOSIAL
+function updateSocialUI() {
+    if (socialAccount.username !== "") {
+        socialSetupSection.style.display = 'none';
+        socialDashboard.style.display = 'block';
+
+        displaySocialUsername.textContent = `@${socialAccount.username}`;
+        socialFollowersEl.textContent = socialAccount.followers.toLocaleString();
+        if (socialAccount.avatarUrl) {
+            socialProfileImg.src = socialAccount.avatarUrl;
+        }
+        renderFeed();
+    } else {
+        socialSetupSection.style.display = 'block';
+        socialDashboard.style.display = 'none';
+    }
+}
+
+// 4. CIPTA AKAUN BAHARU
+btnCreateAccount.addEventListener('click', () => {
+    const username = socialUsernameInput.value.trim();
+    const file = socialAvatarInput.files[0];
+
+    if (!username) {
+        alert("Sila masukkan nama akaun!");
+        return;
+    }
+
+    socialAccount.username = username;
+    socialAccount.followers = Math.floor(Math.random() * 500) + 100; // Followers permulaan rawak (100 - 600)
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            socialAccount.avatarUrl = e.target.result; // Tukar imej ke Base64 DataURL
+            saveSocialData();
+            updateSocialUI();
+        };
+        reader.readAsDataURL(file);
+    } else {
+        saveSocialData();
+        updateSocialUI();
+    }
+});
+
+// 5. MUAT NAIK HANTARAN (POST)
+btnSubmitPost.addEventListener('click', () => {
+    const caption = postCaption.value.trim();
+    const type = postType.value;
+    const file = postFileInput.files[0];
+
+    if (!caption) {
+        alert("Sila tulis kapsyen terlebih dahulu!");
+        return;
+    }
+
+    // Penambahan Followers Rawak (+50 hingga +500)
+    let newFollowers = Math.floor(Math.random() * 450) + 50;
+    socialAccount.followers += newFollowers;
+
+    // Likes Rawak Mengikut Jumlah Followers
+    let likes = Math.floor(Math.random() * (socialAccount.followers * 0.8)) + 10;
+
+    // Penjanaan Komen Rawak (2 hingga 4 komen)
+    let selectedComments = [];
+    let numComments = Math.floor(Math.random() * 3) + 2;
+    for (let i = 0; i < numComments; i++) {
+        let randomComm = randomCommentsPool[Math.floor(Math.random() * randomCommentsPool.length)];
+        selectedComments.push(randomComm);
+    }
+
+    function createPostObject(mediaDataUrl = "") {
+        let newPost = {
+            id: Date.now(),
+            type: type,
+            caption: caption,
+            mediaUrl: mediaDataUrl,
+            likes: likes,
+            comments: selectedComments,
+            date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        socialAccount.posts.unshift(newPost); // Tambah di paling atas feed
+        saveSocialData();
+        updateSocialUI();
+
+        // Kosongkan form
+        postCaption.value = '';
+        postFileInput.value = '';
+        alert(`Hantaran berjaya! Anda mendapat +${newFollowers} followers baharu! 🎉`);
+    }
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            createPostObject(e.target.result);
+        };
+        reader.readAsDataURL(file);
+    } else {
+        createPostObject("");
+    }
+});
+
+// 6. PAPARKAN FEED HANTARAN
+function renderFeed() {
+    socialFeed.innerHTML = '';
+
+    if (socialAccount.posts.length === 0) {
+        socialFeed.innerHTML = '<p>Belum ada hantaran. Mula muat naik sekarang!</p>';
+        return;
+    }
+
+    socialAccount.posts.forEach(post => {
+        const card = document.createElement('div');
+        card.className = 'social-post-card';
+
+        let mediaHTML = '';
+        if (post.mediaUrl) {
+            if (post.type.includes("Video")) {
+                mediaHTML = `<video src="${post.mediaUrl}" controls></video>`;
+            } else {
+                mediaHTML = `<img src="${post.mediaUrl}" alt="Post Media" />`;
+            }
+        }
+
+        let commentsHTML = post.comments.map(c => `<div class="comment-item">💬 <i>${c}</i></div>`).join('');
+
+        card.innerHTML = `
+            <div><strong>@${socialAccount.username}</strong> <small>• ${post.date}</small></div>
+            <p style="margin: 5px 0;">${post.caption}</p>
+            ${mediaHTML}
+            <div class="post-stats">❤️ ${post.likes.toLocaleString()} Likes</div>
+            <div class="post-comments">
+                <strong>Komen Penyokong:</strong>
+                ${commentsHTML}
+            </div>
+        `;
+
+        socialFeed.appendChild(card);
+    });
+}
+
+function loadGameData() {
+    let savedClub = localStorage.getItem('myClubData');
+    if (savedClub) {
+        clubData = JSON.parse(savedClub);
+    }
+
+    let savedMarket = localStorage.getItem('myPlayerMarket');
+    if (savedMarket) {
+        let loadedMarket = JSON.parse(savedMarket);
+        
+        // Hanya ambil pemain dari localStorage JIKA ID-nya masih wujud dalam kod playerMarket asal
+        let validMarket = [];
+        
+        playerMarket.forEach(defaultPlayer => {
+            let savedPlayer = loadedMarket.find(p => p.id === defaultPlayer.id);
+            if (savedPlayer) {
+                // Simpan status 'bought', tapi guna maklumat (nama, harga, ovr) dari kod terkini
+                defaultPlayer.bought = savedPlayer.bought;
+            }
+            validMarket.push(defaultPlayer);
+        });
+
+        playerMarket = validMarket;
+    }
+}
+
+// Data Asas Kelab
 let clubData = {
     money: 100000,
     stadiumCapacity: 1000,
@@ -21,11 +262,12 @@ let clubData = {
 
 // Senarai Kelab Pilihan (Dengan Kekuatan OVR Masing-Masing)
 let opponentClubs = [
-    { name: "Real Madrid", ovr: 45 },
-    { name: "Barcelona", ovr: 40 },
-    { name: "Manchester City", ovr: 42 },
-    { name: "Manchester United", ovr: 30 },
-    { name: "Atletico Madrid", ovr: 35 }
+    { name: "Real Madrid", ovr: 85 },
+    { name: "Barcelona", ovr: 82 },
+    { name: "Manchester City", ovr: 88 },
+    { name: "Manchester United", ovr: 78 },
+    { name: "Atletico Madrid", ovr: 80 },
+    { name: "Real Mrbeast", ovr: 23 },
 ];
 
 let selectedOpponent = null;
@@ -36,7 +278,8 @@ let playerMarket = [
     { id: 3, name: "Brendan Gan", pos: "Perancang", ovr: 18, price: 40000, bought: false },
     { id: 4, name: "Dion Cools", pos: "Pertahanan", ovr: 25, price: 60000, bought: false },
     { id: 5, name: "Syihan Hazmi", pos: "Penjaga Gol", ovr: 22, price: 50000, bought: false },
-    { id: 6, name: "Cristiano Ronaldo", pos: "Striker", ovr: 43212, price: 50230000, bought: false },
+    { id: 7, name: "Cristiano Ronaldo", pos: "Striker", ovr: 569, price: 6899, bought: false },
+    { id: 8, name: "Iker Casillas", pos: "GK", ovr: 30000, price: 9000000, bought: false },
 ];
 
 function saveGameData() {
@@ -63,12 +306,93 @@ const homeTeamDisplay = document.getElementById('home-team-display');
 const awayTeamDisplay = document.getElementById('away-team-display');
 
 const btnUpgradeStadium = document.getElementById('btn-upgrade-stadium');
-const marketModal = document.getElementById('market-modal');
-const btnOpenMarket = document.getElementById('btn-open-market');
-const btnCloseMarket = document.getElementById('btn-close-market');
-const playerMarketList = document.getElementById('player-market-list');
+// 1. Ambil elemen DOM
+// 1. Panggil Elemen DOM
+// ==================== SISTEM PASAR PEMAIN (CLEAN) ====================
+// ==================== PASAR PEMAIN (VERSI SELAMAT) ====================
+// ==================== PASAR PEMAIN (FIXED DEFINITION) ====================
+// ==================== PASAR PEMAIN (VERSI BARU) ====================
+window.marketModal = document.getElementById('market-modal');
+window.btnOpenMarket = document.getElementById('btn-open-market');
+window.btnCloseMarket = document.getElementById('btn-close-market');
+window.myMarketList = document.getElementById('player-market-list');
 
-// Kemas Kini UI Asas
+// 1. Fungsi Papar Senarai Pasaran
+function renderMarket() {
+    const listContainer = document.getElementById('player-market-list');
+    if (!listContainer) return;
+
+    listContainer.innerHTML = '';
+    if (typeof playerMarket !== 'undefined') {
+        playerMarket.forEach(player => {
+            const item = document.createElement('div');
+            item.className = 'player-card';
+            item.innerHTML = `
+                <div class="player-info">
+                    <h4>${player.name} (${player.pos})</h4>
+                    <p>Rating OVR: +${player.ovr} | Harga: $${player.price.toLocaleString()}</p>
+                </div>
+                <div>
+                    ${player.bought 
+                        ? `<button disabled style="background:#555; cursor:not-allowed;">Sudah Dibeli</button>` 
+                        : `<button class="btn-buy-player-item" onclick="window.buyPlayer(${player.id})">Beli</button>`
+                    }
+                </div>
+            `;
+            listContainer.appendChild(item);
+        });
+    }
+}
+
+// 2. Fungsi Beli Pemain
+window.buyPlayer = function(playerId) {
+    if (typeof playerMarket === 'undefined') return;
+    let player = playerMarket.find(p => p.id === playerId);
+    
+    if (player && !player.bought) {
+        if (clubData.money >= player.price) {
+            clubData.money -= player.price;
+            clubData.reputation += player.ovr;
+            clubData.squadSize += 1;
+            player.bought = true;
+
+            saveGameData();
+            addLog(`Berjaya membeli ${player.name}! Kekuatan kelab +${player.ovr}.`);
+            updateUI();
+            renderMarket();
+        } else {
+            alert("Wang kelab tidak mencukupi!");
+        }
+    }
+};
+
+// 3. Kawalan Butang Buka & Tutup Modal
+if (window.btnOpenMarket) {
+    window.btnOpenMarket.onclick = function() {
+        renderMarket();
+        if (window.marketModal) window.marketModal.style.display = 'block';
+    };
+}
+
+if (window.btnCloseMarket) {
+    window.btnCloseMarket.onclick = function() {
+        if (window.marketModal) window.marketModal.style.display = 'none';
+    };
+}
+
+window.addEventListener('click', function(e) {
+    if (window.marketModal && e.target === window.marketModal) {
+        window.marketModal.style.display = 'none';
+    }
+});
+
+const playerMarketList = document.getElementById('player-market-list');
+const squadModal = document.getElementById('squad-modal');
+const btnOpenSquad = document.getElementById('btn-open-squad');
+const btnCloseSquad = document.getElementById('btn-close-squad');
+const mySquadList = document.getElementById('my-squad-list');
+
+// 2. KEMAS KINI UI & LOG
 function updateUI() {
     moneyEl.textContent = `$${clubData.money.toLocaleString()}`;
     stadiumCapacityEl.textContent = `${clubData.stadiumCapacity.toLocaleString()} Kerusi`;
@@ -83,7 +407,7 @@ function addLog(text) {
     logEl.prepend(entry);
 }
 
-// Render Butang Pilihan Kelab Lawan
+// 3. PENGURUSAN BUTANG KELAB LAWAN
 function renderOpponentButtons() {
     opponentSelector.innerHTML = '';
     opponentClubs.forEach(club => {
@@ -92,7 +416,6 @@ function renderOpponentButtons() {
         btn.textContent = `${club.name} (OVR ${club.ovr})`;
         
         btn.addEventListener('click', () => {
-            // Unselect semua butang lain
             document.querySelectorAll('.btn-opponent').forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
             
@@ -106,8 +429,11 @@ function renderOpponentButtons() {
     });
 }
 
-// Render Market Pemain
+// 4. PASAR PEMAIN (MARKET)
 function renderMarket() {
+    // 🛑 Semakan keselamatan: Jika elemen tidak wujud di HTML, hentikan fungsi ini serta-merta
+    if (!playerMarketList) return;
+
     playerMarketList.innerHTML = '';
     playerMarket.forEach(player => {
         const item = document.createElement('div');
@@ -128,7 +454,8 @@ function renderMarket() {
     });
 }
 
-function buyPlayer(playerId) {
+// Jadikan buyPlayer boleh dipanggil terus dari HTML
+window.buyPlayer = function(playerId) {
     let player = playerMarket.find(p => p.id === playerId);
     if (player && !player.bought) {
         if (clubData.money >= player.price) {
@@ -137,28 +464,93 @@ function buyPlayer(playerId) {
             clubData.squadSize += 1;
             player.bought = true;
 
-            // SIMPAN DATA SECARA AUTOMATIK DI SINI
             saveGameData();
-
             addLog(`Berjaya membeli ${player.name}! Kekuatan kelab +${player.ovr}.`);
             updateUI();
-            renderMarket();
+            renderMarket(); // Kemas kini paparan senarai pasaran
         } else {
             alert("Wang kelab tidak mencukupi!");
         }
     }
+};
+
+function sellPlayer(playerId) {
+    let player = playerMarket.find(p => p.id === playerId);
+    
+    if (player && player.bought) {
+        // Pulangkan 70% tunai daripada harga asal
+        let resellValue = Math.floor(player.price * 0.7);
+
+        // Kemas kini data kelab
+        clubData.money += resellValue;
+        clubData.reputation -= player.ovr;
+        clubData.squadSize -= 1;
+        player.bought = false; // Tandakan semula sebagai belum dibeli
+
+        // Pastikan reputasi tidak menjadi kurang daripada nilai asas (10)
+        if (clubData.reputation < 10) {
+            clubData.reputation = 10;
+        }
+
+        saveGameData(); // Simpan perubahan
+        addLog(`Menjual ${player.name} dengan harga $${resellValue.toLocaleString()}. OVR kelab berkurang -${player.ovr}.`);
+        
+        updateUI();
+        renderSquad(); // Kemas kini senarai skuad
+    }
 }
 
-// Control Modal Market
-btnOpenMarket.addEventListener('click', () => { renderMarket(); marketModal.style.display = 'block'; });
-btnCloseMarket.addEventListener('click', () => { marketModal.style.display = 'none'; });
-window.addEventListener('click', (e) => { if (e.target === marketModal) marketModal.style.display = 'none'; });
+// Kawalan Modal Skuad
+btnOpenSquad.addEventListener('click', () => { 
+    renderSquad(); 
+    squadModal.style.display = 'block'; 
+});
+
+btnCloseSquad.addEventListener('click', () => { 
+    squadModal.style.display = 'none'; 
+});
+
+window.addEventListener('click', (e) => { 
+    if (e.target === squadModal) squadModal.style.display = 'none'; 
+});
+
+// Paparkan senarai pemain yang telah dibeli
+function renderSquad() {
+    mySquadList.innerHTML = '';
+    
+    // Cari semua pemain yang sudah dibeli
+    let ownedPlayers = playerMarket.filter(p => p.bought === true);
+
+    if (ownedPlayers.length === 0) {
+        mySquadList.innerHTML = '<p>Anda tiada pemain dalam skuad buat masa ini.</p>';
+        return;
+    }
+
+    ownedPlayers.forEach(player => {
+        // Harga jual balik (70% daripada harga asal)
+        let resellValue = Math.floor(player.price * 0.7);
+
+        const item = document.createElement('div');
+        item.className = 'player-card';
+        item.innerHTML = `
+            <div class="player-info">
+                <h4>${player.name} (${player.pos})</h4>
+                <p>Rating OVR: +${player.ovr} | Nilai Jualan: $${resellValue.toLocaleString()}</p>
+            </div>
+            <div>
+                <button class="btn-sell-player" onclick="sellPlayer(${player.id})">Jual Pemain</button>
+            </div>
+        `;
+        mySquadList.appendChild(item);
+    });
+}
 
 // Naik Taraf Stadium
 btnUpgradeStadium.addEventListener('click', () => {
     if (clubData.money >= clubData.stadiumUpgradeCost) {
         clubData.money -= clubData.stadiumUpgradeCost;
         clubData.stadiumCapacity += 1000;
+        saveGameData();
         addLog(`Stadium dinaik taraf! Kapasiti baru: ${clubData.stadiumCapacity}.`);
         updateUI();
     } else {
@@ -166,7 +558,7 @@ btnUpgradeStadium.addEventListener('click', () => {
     }
 });
 
-// Simulasi Perlawanan Pilihan Kelab
+// 5. SIMULASI PERLAWANAN (DENGAN DENDA DENDA KALAH -$30)
 btnPlaySelectedMatch.addEventListener('click', () => {
     if (!selectedOpponent) return;
 
@@ -193,10 +585,11 @@ btnPlaySelectedMatch.addEventListener('click', () => {
         progressBar.style.width = `${(minute / 90) * 100}%`;
 
         if (Math.random() < 0.10 && minute < 90) {
-            let randomEvent = eventPool[Math.floor(Math.random() * eventPool.length)];
-            
-            // Peratus kebarangkalian gol berdasarkan nisbah OVR kelab anda vs kelab lawan
-            let chance = clubData.reputation / (clubData.reputation + selectedOpponent.ovr);
+            // Tambah variasi rawak kekuatan lawan (+0 hingga +15)
+            let randomBoost = Math.floor(Math.random() * 15);
+            let effectiveOpponentOvr = selectedOpponent.ovr + randomBoost;
+
+            let chance = clubData.reputation / (clubData.reputation + effectiveOpponentOvr);
             let isPlayerEvent = Math.random() < chance;
             let teamName = isPlayerEvent ? "Harimau FC" : selectedOpponent.name;
 
@@ -215,7 +608,7 @@ btnPlaySelectedMatch.addEventListener('click', () => {
             clearInterval(matchInterval);
             btnPlaySelectedMatch.disabled = false;
 
-            // Kutip Hasil Tiket
+            // Hasil Tiket
             let attendance = Math.min(clubData.stadiumCapacity, clubData.reputation * 100);
             let revenue = attendance * clubData.ticketPrice;
             clubData.money += revenue;
@@ -227,63 +620,42 @@ btnPlaySelectedMatch.addEventListener('click', () => {
                 liveEventsEl.innerHTML += `<p class="event-text">🔔 Keputusan Seri menentang ${selectedOpponent.name}.</p>`;
                 addLog(`Seri lwn ${selectedOpponent.name} (${homeScore}-${awayScore}). Tiket: +$${revenue}.`);
             } else {
-                liveEventsEl.innerHTML += `<p class="event-text">❌ Tewas di tangan ${selectedOpponent.name}.</p>`;
-                addLog(`Kalah lwn ${selectedOpponent.name} (${homeScore}-${awayScore}). Tiket: +$${revenue}.`);
+                // KALAH: TOLAK DUIT $30
+                let penalty = 50000;
+                clubData.money -= penalty;
+                if (clubData.money < 0) clubData.money = 0;
+
+                liveEventsEl.innerHTML += `<p class="event-text">❌ Tewas di tangan ${selectedOpponent.name}! Duit berkurang -$${penalty}.</p>`;
+                addLog(`Kalah lwn ${selectedOpponent.name} (${homeScore}-${awayScore}). Denda: -$${penalty}.`);
             }
 
+            saveGameData(); // Simpan baki duit terkini
             updateUI();
         }
     }, 80);
 });
 
-const canvas = document.getElementById('eventCanvas');
-const ctx = canvas.getContext('2d');
-
-// Sesuaikan saiz canvas dengan skrin
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-// Array untuk menyimpan item gula-gula
-let candies = [];
-const candyColors = ['#ff4d4d', '#ffffff', '#2ecc71']; // Merah, Putih, Hijau
-
-// Class untuk membentuk objek Gula-gula
-class Candy {
-    constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * -canvas.height; // Bermula di atas skrin
-        this.size = Math.random() * 8 + 6;
-        this.speedY = Math.random() * 3 + 2; // Kelajuan jatuh
-        this.color = candyColors[Math.floor(Math.random() * candyColors.length)];
-    }
-
-    update() {
-        this.y += this.speedY;
-        // Jika gula-gula sampai di bawah, reset ke atas semula
-        if (this.y > canvas.height) {
-            this.y = -10;
-            this.x = Math.random() * canvas.width;
-        }
-    }
-
-    draw() {
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        // Melukis bentuk bulatan (Gula-gula)
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
+// Gunakan sokongan klik yang selamat untuk PC & Telefon
+function bindButtonClick(elementId, callback) {
+    const el = document.getElementById(elementId);
+    if (el) {
+        el.onclick = function(e) {
+            e.preventDefault();
+            callback();
+        };
     }
 }
 
-// Cipta 50 unit gula-gula
-for (let i = 0; i < 50; i++) {
-    candies.push(new Candy());
-}
+// Cara guna yang selamat daripada ralat 'null' atau 'undefined':
+bindButtonClick('btn-open-market', () => {
+    renderMarket();
+    if (window.marketModal) window.marketModal.style.display = 'block';
+});
 
-// Jalankan paparan awal
-// Jalankan muat data terlebih dahulu
+bindButtonClick('btn-close-market', () => {
+    if (window.marketModal) window.marketModal.style.display = 'none';
+});
+
 loadGameData();
-
-// Kemudian paparkan UI terkini
 updateUI();
 renderOpponentButtons();

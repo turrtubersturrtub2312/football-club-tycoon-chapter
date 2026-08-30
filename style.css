@@ -220,38 +220,53 @@ button:disabled {
 }
 
 /* Modal Market */
+/* 1. Memastikan latar belakang modal meliputi seluruh skrin dan boleh di-scroll jika tetingkap kecil */
 .modal {
-    display: none;
     position: fixed;
-    z-index: 100;
-    left: 0;
     top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: rgba(0, 0, 0, 0.6); /* Latar belakang malap */
+    z-index: 1000;
+    
+    /* PENTING: Membolehkan penatalan (scroll) jika kandungan melebihi skrin */
+    overflow-y: auto; 
 }
 
+/* 2. Menetapkan saiz tetingkap modal & membolehkan skrol di dalam kad modal */
 .modal-content {
-    background-color: #262636;
-    margin: 8% auto;
+    background-color: #000000;
+    margin: 5% auto; /* Jarak dari atas */
     padding: 20px;
     border-radius: 12px;
-    width: 85%;
-    max-width: 600px;
-    border: 1px solid #4caf50;
+    width: 90%;
+    max-width: 500px; /* Saiz lebar seperti skrin telefon bimbit */
+    
+    /* PENTING: Mengehadkan tinggi maksimum dan membolehkan skrol di dalam kotak modal */
+    max-height: 80vh; /* 80% daripada tinggi skrin */
+    overflow-y: auto; /* Munculkan bar skrol jika kandungan panjang */
+    
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #444;
-    padding-bottom: 10px;
+/* 3. Menghias bar skrol (Scrollbar) supaya kelihatan kemas & moden */
+.modal-content::-webkit-scrollbar {
+    width: 6px;
 }
 
-.modal-header h2 {
-    margin: 0;
-    color: #ff9800;
+.modal-content::-webkit-scrollbar-track {
+    background: #000000;
+    border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: #000000;
+    border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+    background: #555;
 }
 
 .close-btn {
@@ -292,4 +307,111 @@ button:disabled {
     width: auto;
     background-color: #4caf50;
     padding: 8px 15px;
+}
+
+/* Gaya Media Sosial */
+.social-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.avatar-img {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #3498db;
+}
+
+.social-post-form textarea {
+    width: 100%;
+    height: 60px;
+    padding: 8px;
+    border-radius: 5px;
+}
+
+.social-post-card {
+    background: #000000;
+    border: 1px solid #000000;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+    text-align: left;
+    color: #716d6d;
+}
+
+.social-post-card img, .social-post-card video {
+    max-width: 100%;
+    max-height: 250px;
+    border-radius: 6px;
+    margin-top: 8px;
+}
+
+.post-stats {
+    font-weight: bold;
+    color: #e74c3c;
+    margin: 8px 0;
+}
+
+.post-comments {
+    background: #0b0b0b;
+    padding: 8px;
+    border-radius: 5px;
+    font-size: 0.9em;
+}
+
+.comment-item {
+    margin-bottom: 4px;
+}
+
+/* Pilihan: Menghadkan tinggi ruangan Feed Hantaran sahaja */
+#social-feed {
+    max-height: 350px; /* Tinggi kotak feed */
+    overflow-y: auto;  /* Boleh scroll ke bawah untuk tengok post lama */
+    padding-right: 5px;
+    margin-top: 10px;
+}
+
+/* Menukar latar belakang textarea menjadi hitam */
+.social-post-form textarea,
+#post-caption {
+    background-color: #1e1e1e; /* Warna hitam/gelap */
+    color: #ffffff;            /* Warna teks menjadi putih */
+    border: 1px solid #444444; /* Garisan tepi warna kelabu gelap */
+}
+
+/* Menukar warna teks pembayang (placeholder) supaya kelihatan */
+.social-post-form textarea::placeholder,
+#post-caption::placeholder {
+    color: #aaa; /* Warna kelabu terang untuk teks pembayang */
+}
+
+/* Rekabentuk Butang Mesra Sentuhan (Touch-Friendly) */
+button {
+    min-height: 44px; /* Mudah ditekan guna jari di telefon */
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* Modal Selamat Untuk Skrin Telefon */
+.modal-content {
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto; /* Boleh skrol jika senarai pemain terlalu panjang */
+    margin: 10% auto;
+}
+
+/* Penyesuaian Khas Untuk Skrin Kecil (Mobile) */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    .player-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
 }
